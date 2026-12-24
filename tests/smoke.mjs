@@ -1,0 +1,14 @@
+import { chromium, devices } from 'playwright';
+const OUT = process.argv[2];
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto('http://localhost:5173/');
+await page.waitForSelector('.home');
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${OUT}/home.png`, fullPage: true });
+console.log('errors:', errors);
+await browser.close();
